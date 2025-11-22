@@ -1,37 +1,32 @@
 name: CI
 env:
-  BRANCH_NAME: ${{ github.head_ref || github.ref_name }} 
-on:
-  push:
-    branches: master
-  pull_request:
-    branches: master
+  BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
+on: push
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     defaults:
       run:
         working-directory: ./piedpiper-web
-  
+
     steps:
-    - uses: actions/checkout@v4
-    - name: Set up Python 3.13
-      uses: actions/setup-python@v5
-      with:
-        python-version: '3.13'
-    
-    - name: Scaffold Project
-      working-directory: ./
-      run: |
-        python -m pip install --upgrade pip
-        pip install --user cookiecutter
-        cookiecutter gh:agconti/cookiecutter-django-rest --checkout $BRANCH_NAME --no-input
-    - name: Build image
-      run: docker compose up -d --build
-    
-    - name: Run Web tests
-      run: docker compose run --rm web bash -c "python3 -m flake8 . &&
-                                                python3 -Wall ./manage.py check --deploy &&
-                                                python3 wait_for_postgres.py &&
-                                                python3 -m pytest --ds=piedpiper.config --dc=Local -p no:cacheprovider -s"
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Scaffold Project
+        working-directory: ./
+        run: |
+          python -m pip install --upgrade pip
+          pip install --user cookiecutter
+          cookiecutter gh:agconti/cookiecutter-django-rest --checkout $BRANCH_NAME --no-input
+      - name: Build image
+        run: docker compose up -d --build
+
+      - name: Run Web tests
+        run: docker compose run --rm web bash -c "python3 -m flake8 . && python3
+          -Wall ./manage.py check --deploy && python3 wait_for_postgres.py && 
+          python3 -m pytest --ds=piedpiper.config --dc=Local -p no:cacheprovider
+          -s"
 
